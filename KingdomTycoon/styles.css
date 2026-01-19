@@ -1,0 +1,421 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    background: #0f172a;
+    /* slate-900 */
+    color: #e2e8f0;
+    /* slate-200 */
+}
+
+h1,
+h2 {
+    margin: 0 0 0.5rem;
+}
+
+small {
+    color: #94a3b8;
+}
+
+button {
+    font: inherit;
+}
+
+.app-header,
+.app-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .header-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #1f2937;
+    /* gray-800 */
+}
+
+.app-footer {
+    border-top: 1px solid #1f2937;
+    border-bottom: none;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.panel {
+    background: #111827;
+    border: 1px solid #1f2937;
+    /* gray-800 */
+    border-radius: 0.75rem;
+    padding: 1rem;
+}
+
+.resources {
+    grid-column: span 6;
+}
+
+.actions {
+    grid-column: span 6;
+}
+
+.status {
+    grid-column: span 6;
+}
+
+.log {
+    grid-column: span 6;
+}
+
+.map {
+    grid-column: span 8;
+}
+
+/* Modal */
+.hidden {
+    display: none;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    width: 90%;
+    height: 85%;
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    overflow: auto;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.military {
+    grid-column: span 8;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0b1220;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+}
+
+.income {
+    margin-top: 0.5rem;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+}
+
+.action {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid #1f2937;
+    background: #0b1220;
+    color: #e2e8f0;
+    cursor: pointer;
+}
+
+.action:hover {
+    border-color: #334155;
+    background: #0e1a2b;
+}
+
+.action:disabled {
+    opacity: 0.8;
+    /* lighter disable state */
+    cursor: not-allowed;
+}
+
+/* Cooldown sweep animation on gather buttons */
+.action.cooldown {
+    position: relative;
+    overflow: hidden;
+}
+
+.action.cooldown::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 0;
+    background: #eab308;
+    /* amber bar */
+    animation: btnCooldown var(--cooldownMs, 0.5s) linear forwards;
+}
+
+@keyframes btnCooldown {
+    from {
+        width: 0;
+    }
+
+    to {
+        width: 100%;
+    }
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-height: 220px;
+    overflow: auto;
+}
+
+.log-list li {
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+.ghost {
+    background: transparent;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+
+.ghost:hover {
+    background: #0b1220;
+}
+
+/* World Map */
+.map-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+.map-list li {
+    border: 1px solid #1f2937;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    background: #0b1220;
+}
+
+.map-list .territory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.map-list .territory-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+/* Military */
+.mil-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+}
+
+.troop-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+}
+
+.troop-grid>div {
+    border: 1px solid #1f2937;
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+    background: #0b1220;
+}
+
+/* Locked troop style */
+.troop-grid .locked {
+    opacity: 0.55;
+}
+
+.mil-row select {
+    background: #0b1220;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 0.4rem;
+    border-radius: 0.4rem;
+}
+
+.map-legend {
+    margin-bottom: 0.5rem;
+}
+
+/* World Map */
+.world-map-wrapper {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 0.75rem;
+}
+
+.world-map-container {
+    position: relative;
+    height: 420px;
+    border: 1px solid #1f2937;
+    border-radius: 0.5rem;
+    background: #0b1220;
+    overflow: hidden;
+}
+
+.world-map-svg {
+    width: 100%;
+    height: 100%;
+    user-select: none;
+    cursor: grab;
+}
+
+.world-map-svg.grabbing {
+    cursor: grabbing;
+}
+
+.map-sidebar {
+    border: 1px solid #1f2937;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    background: #0b1220;
+}
+
+.map-sel-details small {
+    color: #94a3b8;
+}
+
+.territory-shape {
+    stroke: #334155;
+    stroke-width: 1;
+}
+
+.owner-player {
+    fill: #14532d;
+}
+
+.owner-neutral {
+    fill: #1f2937;
+}
+
+.owner-kingdom {
+    fill: #4b1d1d;
+}
+
+.territory-shape.selected {
+    stroke: #eab308;
+    stroke-width: 2;
+}
+
+@media (max-width: 1024px) {
+    .world-map-wrapper {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Responsive layout */
+@media (max-width: 1024px) {
+    .layout {
+        grid-template-columns: repeat(8, 1fr);
+    }
+
+    .resources,
+    .actions,
+    .status,
+    .log,
+    .military {
+        grid-column: span 8;
+    }
+
+    .grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .troop-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .map-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .layout {
+        grid-template-columns: repeat(1, 1fr);
+    }
+
+    .resources,
+    .actions,
+    .status,
+    .log,
+    .military {
+        grid-column: 1 / -1;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .troop-grid {
+        grid-template-columns: 1fr;
+    }
+}

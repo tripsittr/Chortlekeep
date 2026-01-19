@@ -1,0 +1,55 @@
+{
+    "name": "chortlekeep",
+    "version": "0.1.0",
+    "description": "Chortlekeep: a playful kingdom management tycoon packaged for desktop via Electron.",
+    "main": "electron.main.js",
+    "author": "",
+    "license": "UNLICENSED",
+    "scripts": {
+        "start": "electron .",
+        "build": "electron-builder -mwl",
+        "pack:mac": "electron-builder -m",
+        "pack:win": "electron-builder -w",
+        "pack:linux": "electron-builder -l"
+    },
+    "devDependencies": {
+        "electron": "^32.2.0",
+        "electron-builder": "^24.12.0"
+    },
+    "engines": {
+        "node": ">=18",
+        "npm": ">=8"
+    },
+    "overrides": {
+        "glob": "^10.3.12"
+    },
+    "build": {
+        "appId": "com.example.chortlekeep",
+        "productName": "Chortlekeep",
+        "directories": {
+            "buildResources": "build"
+        },
+        "files": [
+            "index.html",
+            "styles.css",
+            "main.js",
+            "manifest.json",
+            "sw.js",
+            "electron.main.js",
+            "preload.js",
+            "src/**"
+        ],
+        "mac": {
+            "target": "dmg",
+            "category": "public.app-category.games"
+        },
+        "win": {
+            "target": "nsis",
+            "publisherName": "Your Name"
+        },
+        "linux": {
+            "target": "AppImage",
+            "category": "Game"
+        }
+    }
+}

@@ -1,0 +1,25 @@
+directories:
+  output: dist
+  buildResources: build
+appId: com.example.chortlekeep
+productName: Chortlekeep
+files:
+  - filter:
+      - index.html
+      - styles.css
+      - main.js
+      - manifest.json
+      - sw.js
+      - electron.main.js
+      - preload.js
+      - src/**
+mac:
+  target: dmg
+  category: public.app-category.games
+win:
+  target: nsis
+  publisherName: Your Name
+linux:
+  target: AppImage
+  category: Game
+electronVersion: 32.3.3

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chortlekeep</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="manifest" href="manifest.json" />
+</head>
+
+<body>
+    <header class="app-header">
+        <h1>🏰 Chortlekeep</h1>
+        <div class="header-actions">
+            <button id="openMapBtn" class="ghost">World Map</button>
+            <button id="openUpgradesBtn" class="ghost">Upgrades</button>
+        </div>
+    </header>
+    <!-- Start Menu overlay (separate from game content) -->
+    <div id="startMenu" class="modal">
+        <div class="modal-content" style="max-width:520px;">
+            <div class="modal-header">
+                <h2>Start Menu</h2>
+            </div>
+            <div class="actions-grid" style="grid-template-columns:1fr;">
+                <button id="startNewBtn" class="action">New Game</button>
+                <button id="startLoadBtn" class="action">Load Save</button>
+                <button id="startImportBtn" class="action">Import Game</button>
+                <button id="startOptionsBtn" class="action">Options</button>
+                <button id="startQuitBtn" class="action">Quit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Options modal overlay (available from Start Menu) -->
+    <div id="optionsModal" class="modal hidden">
+        <div class="modal-content" style="max-width:520px;">
+            <div class="modal-header">
+                <h2>Options</h2>
+                <button id="optionsCloseBtn" class="ghost">Close ✖</button>
+            </div>
+            <div class="map-legend"><small>Placeholder options. More to come.</small></div>
+            <ul class="list">
+                <li><small>Tick Speed: 1s (fixed for now)</small></li>
+                <li><small>Audio: Off (not yet implemented)</small></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Game content root (hidden until starting/loading/importing) -->
+    <div id="gameRoot" class="hidden">
+        <main class="layout">
+            <section class="panel resources">
+                <h2>Resources</h2>
+                <div class="grid">
+                    <div class="stat"><span>Gold</span><strong id="gold">0</strong></div>
+                    <div class="stat"><span>Wood</span><strong id="wood">0</strong></div>
+                    <div class="stat"><span>Food</span><strong id="food">0</strong></div>
+                    <div class="stat"><span>Stone</span><strong id="stone">0</strong></div>
+                    <div class="stat"><span>Metal</span><strong id="metal">0</strong></div>
+                    <div class="stat"><span>Population</span><strong id="population">0</strong></div>
+                </div>
+                <div class="income">
+                    <small id="incomeText">Income: +0 gold / +0 wood / +0 food / +0 stone / +0 metal per tick</small>
+                </div>
+                <div class="actions-grid" style="margin-top:0.5rem;">
+                    <button id="gatherWoodBtn" class="action">
+                        🪓 Gather Wood
+                        <small>Click to chop wood</small>
+                    </button>
+                    <button id="gatherFoodBtn" class="action">
+                        🍎 Forage Food
+                        <small>Click to forage food</small>
+                    </button>
+                    <button id="gatherGoldBtn" class="action">
+                        💰 Collect Taxes
+                        <small>Click to collect gold</small>
+                    </button>
+                </div>
+            </section>
+            <section class="panel status">
+                <h2>Buildings</h2>
+                <div id="buildingsGrid" class="grid"></div>
+            </section>
+
+            <section class="panel actions">
+                <h2>Build</h2>
+                <div class="actions-grid">
+                    <button class="action" data-type="farm">
+                        🌾 Farm
+                        <small>+2 food/tick · Cost: 20 wood</small>
+                    </button>
+                    <button class="action" data-type="lumberyard">
+                        🪵 Lumberyard
+                        <small>+2 wood/tick · Cost: 25 wood</small>
+                    </button>
+                    <button class="action" data-type="mine">
+                        ⛏️ Mine
+                        <small>+2 gold/tick · Cost: 30 wood</small>
+                    </button>
+                    <button class="action" data-type="house">
+                        🏠 House
+                        <small>+1 population · Cost: 40 wood / 10 food</small>
+                    </button>
+                    <button class="action" data-type="market">
+                        🏪 Market
+                        <small>Convert 20 wood → 10 gold</small>
+                    </button>
+                    <button class="action" data-type="barracks">
+                        🛡️ Barracks
+                        <small>Unlocks Military · Requires 8 Houses · Expensive</small>
+                    </button>
+                </div>
+            </section>
+
+            <section class="panel log">
+                <h2>Log</h2>
+                <ul id="logList" class="list log-list"></ul>
+            </section>
+
+            <!-- Map modal overlay -->
+            <div id="mapModal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>World Map</h2>
+                        <button id="mapCloseBtn" class="ghost">Close ✖</button>
+                    </div>
+                    <div class="map-legend">
+                        <small>Own territories to gain passive bonuses. Click to select. Drag to pan. Scroll to
+                            zoom.</small>
+                    </div>
+                    <div class="world-map-wrapper">
+                        <div id="worldMapContainer" class="world-map-container">
+                            <!-- SVG map rendered dynamically -->
+                        </div>
+                        <div id="mapSidebar" class="map-sidebar">
+                            <h3 id="mapSelName">No selection</h3>
+                            <div id="mapSelDetails" class="map-sel-details"><small>Select a territory to see
+                                    actions.</small></div>
+                            <div class="territory-actions" id="mapSelActions"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upgrades modal overlay -->
+            <div id="upgradesModal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Upgrades</h2>
+                        <button id="upgradesCloseBtn" class="ghost">Close ✖</button>
+                    </div>
+                    <div class="map-legend">
+                        <small>Upgrade gathering, building rates, and soldier strength.</small>
+                    </div>
+                    <ul id="upgradesModalList" class="list map-list"></ul>
+                </div>
+            </div>
+
+            <!-- Dev Console modal overlay -->
+            <div id="devConsoleModal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Developer Console</h2>
+                        <button id="devConsoleCloseBtn" class="ghost">Close ✖</button>
+                    </div>
+                    <div class="map-legend">
+                        <small>Type commands here. Shortcut: Ctrl+Alt+Shift+Y (Win/Linux) or ⌘+Option+Shift+Y
+                            (macOS)</small>
+                    </div>
+                    <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.5rem;">
+                        <input id="consoleInput" placeholder="Try: give res wood 50 · type 'help' for commands"
+                            style="flex:1; background:#0b1220; color:#e2e8f0; border:1px solid #334155; padding:0.5rem; border-radius:0.4rem;" />
+                        <button id="consoleRunBtn" class="ghost">Run</button>
+                    </div>
+                    <ul id="consoleOutputList" class="list log-list" style="max-height:240px;"></ul>
+                </div>
+            </div>
+
+            <section class="panel military hidden" id="militaryPanel">
+                <h2>Military</h2>
+                <div class="mil-row">
+                    <div>
+                        <strong>Barracks</strong>: <span id="barracksLevel">1</span>
+                    </div>
+                    <button id="barracksUpgradeBtn" class="ghost">Upgrade</button>
+                </div>
+                <div class="mil-row">
+                    <div class="troop-grid">
+                        <div>
+                            <strong>Militia</strong>: <span id="militiaCount">0</span>
+                            <div><button class="ghost train-btn" data-type="militia">Train</button></div>
+                        </div>
+                        <div>
+                            <strong>Swordsmen</strong>: <span id="swordsmenCount">0</span>
+                            <div><button class="ghost train-btn" data-type="swordsmen">Train</button></div>
+                        </div>
+                        <div>
+                            <strong>Archers</strong>: <span id="archersCount">0</span>
+                            <div><button class="ghost train-btn" data-type="archers">Train</button></div>
+                        </div>
+                        <div>
+                            <strong>Knights</strong>: <span id="knightsCount">0</span>
+                            <div><button class="ghost train-btn" data-type="knights">Train</button></div>
+                        </div>
+                        <div>
+                            <strong>Siege</strong>: <span id="siegeCount">0</span>
+                            <div><button class="ghost train-btn" data-type="siege">Train</button></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mil-row">
+                    <small id="upkeepText">Upkeep: 0 food / 0 gold per tick</small>
+                </div>
+                <div class="mil-row">
+                    <strong>Training Queue</strong>
+                    <ul id="trainingList" class="list"></ul>
+                </div>
+                <div class="mil-row">
+                    <strong>Training Queue</strong>
+                    <ul id="trainingList" class="list"></ul>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <span>Tick: <strong id="tick">0</strong></span>
+            <span>Autosaves every 30 ticks</span>
+        </footer>
+    </div>
+
+    <script type="module" src="main.js"></script>
+    <script>
+        // Register service worker for PWA installability and offline support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => { });
+            });
+        }
+    </script>
+</body>
+
+</html>
